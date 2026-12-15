@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Drag Bike 201M & Sunmori 3D Simulator</title>
+  <link rel="stylesheet" href="./css/hud.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- TOP BAR HUD -->
+    <header id="top-hud">
+      <!-- Left: Garage Header -->
+      <div id="garage-header" class="hud-left">
+        <button id="btn-top-back" class="glass-icon-btn" title="Kembali">&#10094;</button>
+        <div class="glass-pill title-pill">
+          <span id="garage-title">GARAGE - CUSTOMIZE MOTORCYCLE</span>
+          <span id="version-badge" class="ver-tag">v1.1.0</span>
+        </div>
+      </div>
+
+      <!-- Left: Race Header -->
+      <div id="race-header" class="hud-left hidden">
+        <div class="race-progress-box">
+          <div class="race-triangle"></div>
+          <div>
+            <div id="race-mode-title">201 M DRAG</div>
+            <div id="race-dist-text">0 m / 201 m</div>
+          </div>
+        </div>
+        <div id="trans-badge" class="trans-pill">MATIC CVT</div>
+      </div>
+
+      <!-- Right: Coins, Actions & Quality -->
+      <div class="hud-right">
+        <div class="top-row">
+          <div class="glass-pill coin-pill">
+            <span class="coin-icon">S</span>
+            <span id="coin-display">5,145</span>
+          </div>
+          <button id="btn-home" class="glass-icon-btn hidden" title="Ke Garasi">&#8962;</button>
+          <button id="btn-play" class="cyan-play-btn">PLAY</button>
+          <button id="btn-reset" class="glass-icon-btn" title="Reset Kamera / Ulangi">&#8635;</button>
+        </div>
+
+        <div id="quality-bar" class="quality-row hidden">
+          <button class="q-btn" data-q="SD">SD</button>
+          <button class="q-btn" data-q="HD">HD</button>
+          <button class="q-btn active" data-q="FHD">FHD</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- OTA UPDATE TOAST -->
+    <div id="ota-toast" class="ota-toast hidden"></div>
+
+    <!-- RACE CENTER OVERLAYS (CHRISTMAS TREE & BANNERS) -->
+    <div id="race-overlays" class="hidden">
+      <div id="christmas-tree" class="tree-box">
+        <div class="bulb amber" id="bulb-1"></div>
+        <div class="bulb amber" id="bulb-2"></div>
+        <div class="bulb amber" id="bulb-3"></div>
+        <div class="bulb green" id="bulb-4"></div>
+        <div id="tree-status">TAHAN GAS / SIAP START</div>
+      </div>
+
+      <div id="race-banner" class="race-banner hidden">PERFECT SHIFT!</div>
+    </div>
+
+    <!-- FINISH RESULT MODAL -->
+    <div id="finish-modal" class="modal-backdrop hidden">
+      <div class="finish-card">
+        <div id="finish-title" class="finish-title">FINISH - MENANG!</div>
+        <div class="finish-grid">
+          <div class="stat-item"><span>WAKTU BALAP</span><strong id="res-time">7.420 s</strong></div>
+          <div class="stat-item"><span>WAKTU LAWAN</span><strong id="res-rival">7.685 s</strong></div>
+          <div class="stat-item"><span>REACTION TIME</span><strong id="res-rt">0.142 s</strong></div>
+          <div class="stat-item"><span>TOP SPEED</span><strong id="res-speed">168 KM/H</strong></div>
+        </div>
+        <div class="reward-line">HADIAH BALAP: <strong id="res-reward">+750 KOIN</strong></div>
+        <div class="finish-actions">
+          <button id="btn-race-again" class="cyan-play-btn">BALAP LAGI</button>
+          <button id="btn-finish-garage" class="dock-btn">KE GARAGE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RACE GAUGES & TOUCH CONTROLS -->
+    <div id="race-hud" class="hidden">
+      <div class="gauges-cluster">
+        <div class="gauge-wrap">
+          <div class="gauge-readout"><span id="speed-val">0</span> KM/H</div>
+          <canvas id="speedo-canvas" width="130" height="130"></canvas>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-readout" id="gear-val">GEAR 1</div>
+          <canvas id="tacho-canvas" width="130" height="130"></canvas>
+        </div>
+      </div>
+
+      <!-- Bottom Left Steering + Kopling -->
+      <div class="controls-left">
+        <div class="steer-row">
+          <button id="btn-left" class="touch-pad steer-btn">&#9664;</button>
+          <button id="btn-right" class="touch-pad steer-btn">&#9654;</button>
+        </div>
+        <div class="steer-caption">STEER: BUTTONS</div>
+        <button id="btn-clutch" class="touch-pad clutch-btn hidden">KOPLING</button>
+      </div>
+
+      <!-- Bottom Right Pedals + Gear -->
+      <div class="controls-right">
+        <div class="pedal-col">
+          <div id="gear-box" class="gear-row hidden">
+            <button id="btn-gear-down" class="touch-pad mini-btn">GEAR -</button>
+            <button id="btn-gear-up" class="touch-pad mini-btn cyan-border">GEAR +</button>
+          </div>
+          <button id="btn-rear-brake" class="touch-pad mid-btn">REAR<br />BRAKE</button>
+          <button id="btn-brake" class="touch-pad brake-btn">BRAKE</button>
+        </div>
+        <div class="pedal-col">
+          <button id="btn-reverse" class="touch-pad small-btn">REVERSE</button>
+          <button id="btn-standing" class="touch-pad small-btn">STANDING</button>
+          <button id="btn-gas" class="touch-pad gas-btn">GAS</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GARAGE BOTTOM CUSTOMIZATION DOCK -->
+    <footer id="garage-bottom">
+      <div id="garage-info-card" class="info-card">
+        <div id="garage-cat-title" class="cat-title">BODY &amp; LIVERY</div>
+        <div id="garage-bike-subtitle" class="bike-sub">Honda Vario 150 LED New - KT 4829 YK</div>
+        <div id="garage-subpanel" class="subpanel"></div>
+      </div>
+
+      <nav id="garage-dock" class="dock-bar">
+        <button id="btn-dock-back" class="dock-btn">&#10094; BACK</button>
+        <button class="dock-btn active" data-tab="body">FULL BODY</button>
+        <button class="dock-btn" data-tab="strip1">STRIP LAYER 1</button>
+        <button class="dock-btn" data-tab="strip2">STRIP LAYER 2</button>
+        <button class="dock-btn" data-tab="plate">PLAT NOMOR KT</button>
+        <button class="dock-btn" data-tab="rims">VELG &amp; BAN</button>
+        <button class="dock-btn" data-tab="engine">MESIN &amp; KNALPOT</button>
+        <button class="dock-btn" data-tab="bikes">GANTI MOTOR</button>
+      </nav>
+    </footer>
+  </div>
+
+  <script src="./js/audio.js"></script>
+  <script src="./js/physics.js"></script>
+  <script src="./js/garage.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
