@@ -117,7 +117,7 @@ class DragGameApp {
   constructor() {
     this.mode = 'GARAGE';
     this.quality = 'FHD';
-    this.camYaw = 0.58;
+    this.camYaw = 0.68;
     this.isDragging = false;
     this.lastX = 0;
     this.countdownTimers = [];
@@ -173,11 +173,11 @@ class DragGameApp {
 
   loadState() {
     try {
-      const saved = JSON.parse(localStorage.getItem('drag201m_state_v2'));
+      const saved = JSON.parse(localStorage.getItem('drag201m_state_v3'));
       if (saved && Array.isArray(saved.bikes) && saved.bikes.length >= 8) return saved;
     } catch (_) {}
     return {
-      version: '1.1.0',
+      version: '1.2.0',
       coins: 5145,
       selectedBikeId: 'vario_150_gen2',
       unlocked: FALLBACK_BIKES.map((b) => b.id),
@@ -187,7 +187,7 @@ class DragGameApp {
   }
 
   saveState() {
-    localStorage.setItem('drag201m_state_v2', JSON.stringify(this.state));
+    localStorage.setItem('drag201m_state_v3', JSON.stringify(this.state));
   }
 
   async loadRemoteConfig() {
@@ -237,10 +237,10 @@ class DragGameApp {
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.shadowMap.enabled = true;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.15;
+    this.renderer.toneMappingExposure = 1.25;
 
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 450);
+    this.camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 450);
 
     this.garageGroup = new THREE.Group();
     this.raceGroup = new THREE.Group();
@@ -267,7 +267,7 @@ class DragGameApp {
   buildGarageEnvironment() {
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(24, 24),
-      new THREE.MeshStandardMaterial({ color: 0x1e242d, roughness: 0.35, metalness: 0.45 })
+      new THREE.MeshStandardMaterial({ color: 0x1a2029, roughness: 0.32, metalness: 0.5 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
@@ -275,30 +275,46 @@ class DragGameApp {
 
     const backWall = new THREE.Mesh(
       new THREE.PlaneGeometry(24, 10),
-      new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: 0.85 })
+      new THREE.MeshStandardMaterial({ color: 0x12161d, roughness: 0.85 })
     );
     backWall.position.set(0, 5, -5.5);
     this.garageGroup.add(backWall);
 
+    // Lemari perkakas bengkel di latar belakang
     const cabinet = new THREE.Mesh(
-      new THREE.BoxGeometry(1.5, 1.7, 0.7),
-      new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.4, metalness: 0.3 })
+      new THREE.BoxGeometry(1.4, 1.5, 0.65),
+      new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.45, metalness: 0.3 })
     );
-    cabinet.position.set(-3.4, 0.85, -3.5);
+    cabinet.position.set(-3.8, 0.75, -3.8);
     this.garageGroup.add(cabinet);
 
-    const spot = new THREE.SpotLight(0xe0f2fe, 3.2, 20, Math.PI / 4, 0.5, 1);
-    spot.position.set(0.5, 6.2, 1.2);
-    spot.castShadow = true;
-    this.garageGroup.add(spot);
+    // Pencahayaan studio 3 titik agar lekukan bodi melengkung terlihat realistis
+    const keySpot = new THREE.SpotLight(0xf0f9ff, 3.8, 22, Math.PI / 4, 0.5, 1);
+    keySpot.position.set(1.8, 5.5, 2.4);
+    keySpot.castShadow = true;
+    this.garageGroup.add(keySpot);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.35);
+    rimLight.position.set(-2.5, 3.2, -2.5);
+    this.garageGroup.add(rimLight);
+
+    const fillLight = new THREE.DirectionalLight(0xfef3c7, 0.95);
+    fillLight.position.set(2.5, 1.8, 2.0);
+    this.garageGroup.add(fillLight);
 
     this.garageGroup.add(new THREE.AmbientLight(0x94a3b8, 0.75));
 
-    const stand = new THREE.Mesh(
-      new THREE.TorusGeometry(0.32, 0.024, 8, 24, Math.PI),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 })
-    );
-    stand.position.set(0, 0.32, -0.78);
+    // Paddock stand tubular melengkung
+    const standMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.25 });
+    const standCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.18, 0.03, -0.95),
+      new THREE.Vector3(-0.18, 0.03, -0.68),
+      new THREE.Vector3(-0.15, 0.31, -0.72),
+      new THREE.Vector3(0.15, 0.31, -0.72),
+      new THREE.Vector3(0.18, 0.03, -0.68),
+      new THREE.Vector3(0.18, 0.03, -0.95)
+    ]);
+    const stand = new THREE.Mesh(new THREE.TubeGeometry(standCurve, 28, 0.018, 10, false), standMat);
     this.garageGroup.add(stand);
   }
 
@@ -332,12 +348,11 @@ class DragGameApp {
     this.raceGroup.visible = false;
     this.scene.fog = new THREE.FogExp2(0x1e293b, 0.0045);
 
-    const sun = new THREE.DirectionalLight(0xfffbeb, 1.6);
+    const sun = new THREE.DirectionalLight(0xfffbeb, 1.7);
     sun.position.set(12, 24, 15);
     this.raceGroup.add(sun);
-    this.raceGroup.add(new THREE.AmbientLight(0x93c5fd, 0.85));
+    this.raceGroup.add(new THREE.AmbientLight(0x93c5fd, 0.9));
 
-    // Aspal lintasan panjang (mendukung hingga 1500m Sunmori)
     const road = new THREE.Mesh(
       new THREE.PlaneGeometry(14, 1700),
       new THREE.MeshStandardMaterial({ color: 0x262b33, roughness: 0.82 })
@@ -346,7 +361,6 @@ class DragGameApp {
     road.position.set(0, 0, 820);
     this.raceGroup.add(road);
 
-    // Marka garis tengah
     const lineMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
     for (let z = 0; z < 1600; z += 7) {
       const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 3.4), lineMat);
@@ -355,7 +369,6 @@ class DragGameApp {
       this.raceGroup.add(dash);
     }
 
-    // Garis Finish 201M & 800M
     [201, 800, 1500].forEach((dist) => {
       const fLine = new THREE.Mesh(
         new THREE.PlaneGeometry(12, 0.9),
@@ -366,7 +379,6 @@ class DragGameApp {
       this.raceGroup.add(fLine);
     });
 
-    // Dinding pembatas bergrafiti & Pilar Jalan Layang
     const wallMat = new THREE.MeshStandardMaterial({ map: this.createGraffitiTexture(), roughness: 0.85 });
     const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.6, 3.2, 1650), wallMat);
     leftWall.position.set(-7.2, 1.6, 800);
@@ -385,11 +397,10 @@ class DragGameApp {
       deck.position.set(0, 8.4, z);
       this.raceGroup.add(deck);
 
-      // Penonton di tepi lintasan
       if (z < 900) {
         const person = new THREE.Group();
         const body = new THREE.Mesh(
-          new THREE.BoxGeometry(0.36, 0.85, 0.24),
+          new THREE.CylinderGeometry(0.16, 0.19, 0.85, 10),
           new THREE.MeshStandardMaterial({ color: specShirtColors[(z / 34) % specShirtColors.length] })
         );
         body.position.y = 0.85;
@@ -403,42 +414,6 @@ class DragGameApp {
         this.raceGroup.add(person);
       }
     }
-  }
-
-  createLiveryTexture(bike, cfg) {
-    const cv = document.createElement('canvas');
-    cv.width = 512;
-    cv.height = 256;
-    const ctx = cv.getContext('2d');
-
-    ctx.fillStyle = cfg.body_color;
-    ctx.fillRect(0, 0, 512, 256);
-
-    ctx.fillStyle = cfg.strip_1;
-    ctx.beginPath();
-    ctx.moveTo(40, 210);
-    ctx.lineTo(290, 65);
-    ctx.lineTo(460, 95);
-    ctx.lineTo(210, 230);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = cfg.strip_2;
-    ctx.beginPath();
-    ctx.moveTo(120, 235);
-    ctx.lineTo(360, 110);
-    ctx.lineTo(490, 130);
-    ctx.lineTo(260, 245);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 24px sans-serif';
-    ctx.fillText(bike.name.replace(/Honda |Yamaha |Suzuki |Kawasaki /i, '').toUpperCase(), 38, 52);
-
-    const tex = new THREE.CanvasTexture(cv);
-    tex.anisotropy = 4;
-    return tex;
   }
 
   createPlateTexture(plateText) {
@@ -462,56 +437,85 @@ class DragGameApp {
     return new THREE.CanvasTexture(cv);
   }
 
+  // Membuat panel bodi melengkung halus (ExtrudeGeometry beveled) tanpa kotak kaku
+  createSculptedPanel(points2D, thickness, bevel, material) {
+    const shape = new THREE.Shape();
+    shape.moveTo(points2D[0][0], points2D[0][1]);
+    for (let i = 1; i < points2D.length; i++) {
+      const prev = points2D[i - 1];
+      const curr = points2D[i];
+      const midX = (prev[0] + curr[0]) * 0.5;
+      const midY = (prev[1] + curr[1]) * 0.5;
+      shape.quadraticCurveTo(prev[0], prev[1], midX, midY);
+    }
+    shape.closePath();
+
+    const geom = new THREE.ExtrudeGeometry(shape, {
+      depth: thickness,
+      bevelEnabled: true,
+      bevelSegments: 5,
+      steps: 1,
+      bevelSize: bevel,
+      bevelThickness: bevel
+    });
+    geom.center();
+    // Putar agar sumbu X2D menjadi panjang Z motor (depan-belakang), Y2D menjadi tinggi Y
+    geom.rotateY(Math.PI / 2);
+    return new THREE.Mesh(geom, material);
+  }
+
   createRiderMesh(helmetColor = 0x22c55e) {
     const rider = new THREE.Group();
-    const suitMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.65 });
-    const stripeMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, roughness: 0.4 });
+    const suitMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.6 });
+    const stripeMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, roughness: 0.35 });
 
-    // Pinggul & Kaki menapak di dek / footstep
-    const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.16, 0.28), suitMat);
-    pelvis.position.set(0, 0.92, -0.32);
+    const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), suitMat);
+    pelvis.scale.set(1.1, 0.7, 1.0);
+    pelvis.position.set(0, 0.88, -0.3);
     rider.add(pelvis);
 
-    [-0.18, 0.18].forEach((xSide) => {
-      const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.12, 0.44), suitMat);
-      thigh.position.set(xSide, 0.78, -0.1);
-      thigh.rotation.x = 0.55;
-      const shin = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.36, 0.11), suitMat);
-      shin.position.set(xSide, 0.54, 0.08);
+    [-0.17, 0.17].forEach((xSide) => {
+      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.048, 0.42, 10), suitMat);
+      thigh.position.set(xSide, 0.75, -0.1);
+      thigh.rotation.x = 1.05;
+      const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.038, 0.38, 10), suitMat);
+      shin.position.set(xSide, 0.52, 0.07);
       rider.add(thigh, shin);
     });
 
-    // Torso (akan menunduk aerodinamis saat ngebut)
     const torsoGroup = new THREE.Group();
-    torsoGroup.position.set(0, 0.98, -0.28);
+    torsoGroup.position.set(0, 0.94, -0.28);
 
-    const chest = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.46, 0.22), suitMat);
-    chest.position.set(0, 0.22, 0.06);
-    chest.rotation.x = 0.42;
-    const chestAccent = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.1, 0.23), stripeMat);
-    chestAccent.position.set(0, 0.26, 0.07);
-    chestAccent.rotation.x = 0.42;
+    const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.13, 0.44, 12), suitMat);
+    chest.scale.set(1.15, 1, 0.75);
+    chest.position.set(0, 0.21, 0.06);
+    chest.rotation.x = 0.45;
+
+    const chestAccent = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.152, 0.08, 12), stripeMat);
+    chestAccent.scale.set(1.15, 1, 0.76);
+    chestAccent.position.set(0, 0.25, 0.08);
+    chestAccent.rotation.x = 0.45;
     torsoGroup.add(chest, chestAccent);
 
-    // Helm Full-Face + Visor Kilap
     const helmet = new THREE.Mesh(
-      new THREE.SphereGeometry(0.155, 16, 16),
+      new THREE.SphereGeometry(0.145, 18, 16),
       new THREE.MeshPhysicalMaterial({ color: helmetColor, roughness: 0.15, clearcoat: 1.0 })
     );
-    helmet.position.set(0, 0.52, 0.22);
+    helmet.scale.set(0.95, 1.0, 1.12);
+    helmet.position.set(0, 0.5, 0.22);
 
     const visor = new THREE.Mesh(
-      new THREE.BoxGeometry(0.24, 0.09, 0.14),
-      new THREE.MeshPhysicalMaterial({ color: 0x090d16, roughness: 0.05, metalness: 0.8 })
+      new THREE.SphereGeometry(0.138, 16, 12, 0, Math.PI, 0.25, 0.55),
+      new THREE.MeshPhysicalMaterial({ color: 0x050810, roughness: 0.05, metalness: 0.9 })
     );
-    visor.position.set(0, 0.52, 0.31);
+    visor.rotation.y = -Math.PI / 2;
+    visor.position.set(0, 0.5, 0.24);
     torsoGroup.add(helmet, visor);
 
-    // Kedua Lengan memegang stang
-    [-0.21, 0.21].forEach((xArm) => {
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.46), suitMat);
-      arm.position.set(xArm, 0.32, 0.34);
-      arm.rotation.x = 0.32;
+    [-0.2, 0.2].forEach((xArm) => {
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.036, 0.46, 10), suitMat);
+      arm.position.set(xArm, 0.3, 0.34);
+      arm.rotation.x = 1.25;
       torsoGroup.add(arm);
     });
 
@@ -528,134 +532,282 @@ class DragGameApp {
     const isJari = cfg.rim_style === 'jari';
 
     const bodyMat = new THREE.MeshPhysicalMaterial({
-      map: this.createLiveryTexture(bike, cfg),
-      roughness: 0.18,
-      metalness: 0.15,
+      color: new THREE.Color(cfg.body_color),
+      roughness: 0.16,
+      metalness: 0.18,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.08
+      clearcoatRoughness: 0.06
+    });
+
+    const strip1Mat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(cfg.strip_1),
+      roughness: 0.2,
+      metalness: 0.25,
+      clearcoat: 1.0
+    });
+
+    const strip2Mat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(cfg.strip_2),
+      roughness: 0.22,
+      metalness: 0.2,
+      clearcoat: 1.0
     });
 
     const trellisMat = new THREE.MeshStandardMaterial({
-      color: cfg.trellis_color,
-      metalness: 0.55,
-      roughness: 0.3
+      color: new THREE.Color(cfg.trellis_color),
+      metalness: 0.65,
+      roughness: 0.28
     });
 
     const rimMat = new THREE.MeshStandardMaterial({
-      color: cfg.rim_color,
-      metalness: 0.85,
-      roughness: 0.22
+      color: new THREE.Color(cfg.rim_color),
+      metalness: 0.88,
+      roughness: 0.2
     });
 
-    const tireMat = new THREE.MeshStandardMaterial({ color: 0x14171c, roughness: 0.85 });
+    const darkPlasticMat = new THREE.MeshStandardMaterial({ color: 0x161920, roughness: 0.75 });
+    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, metalness: 0.92, roughness: 0.16 });
+    const goldForkMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.88, roughness: 0.22 });
+    const tireMat = new THREE.MeshStandardMaterial({ color: 0x111317, roughness: 0.86 });
 
+    // 1. RODA DEPAN & BELAKANG (Silinder profil ban bulat + cakram wave + velg ring 12/14/17)
     const rimRadius = ring === 17 ? 0.245 : (ring === 12 ? 0.175 : 0.205);
     const tireTube = ring === 17 ? 0.036 : (ring === 12 ? 0.075 : 0.062);
-    const wheelCenterY = rimRadius + tireTube + 0.04;
+    const wheelCenterY = rimRadius + tireTube + 0.03;
     const wheels = [];
 
-    [-0.72, 0.74].forEach((zPos) => {
+    [-0.68, 0.72].forEach((zPos, idx) => {
       const wheel = new THREE.Group();
-      const tire = new THREE.Mesh(new THREE.TorusGeometry(rimRadius + tireTube * 0.75, tireTube, 14, 32), tireMat);
+      const tire = new THREE.Mesh(new THREE.TorusGeometry(rimRadius + tireTube * 0.75, tireTube, 18, 36), tireMat);
       tire.rotation.y = Math.PI / 2;
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(rimRadius, isJari ? 0.015 : 0.022, 10, 28), rimMat);
-      rim.rotation.y = Math.PI / 2;
-      wheel.add(tire, rim);
 
-      const spokeCount = isJari ? 16 : 5;
-      const spokeThick = isJari ? 0.005 : 0.016;
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(rimRadius, isJari ? 0.014 : 0.021, 12, 32), rimMat);
+      rim.rotation.y = Math.PI / 2;
+
+      // Tromol tengah & piringan cakram depan
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.11, 16), chromeMat);
+      hub.rotation.z = Math.PI / 2;
+      wheel.add(tire, rim, hub);
+
+      if (idx === 1) {
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(rimRadius * 0.68, rimRadius * 0.68, 0.008, 24), chromeMat);
+        disc.rotation.z = Math.PI / 2;
+        disc.position.x = 0.055;
+        wheel.add(disc);
+      }
+
+      const spokeCount = isJari ? 18 : 5;
+      const spokeThick = isJari ? 0.0045 : 0.015;
       for (let i = 0; i < spokeCount; i++) {
-        const spoke = new THREE.Mesh(new THREE.BoxGeometry(spokeThick, rimRadius * 1.92, spokeThick), rimMat);
+        const spoke = new THREE.Mesh(new THREE.CylinderGeometry(spokeThick, spokeThick, rimRadius * 1.9, 6), rimMat);
         spoke.rotation.x = (i * Math.PI) / spokeCount;
         wheel.add(spoke);
       }
+
       wheel.position.set(0, wheelCenterY, zPos);
       root.add(wheel);
       wheels.push(wheel);
     });
 
-    const frameBar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.09, 1.1), trellisMat);
-    frameBar.position.set(0, 0.44, 0);
-    root.add(frameBar);
+    // 2. SUSPENSI DEPAN (USD Gold + Segitiga + Spakbor Depan Aerodinamis)
+    [-0.085, 0.085].forEach((xFork) => {
+      const forkTube = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.016, 0.64, 12), goldForkMat);
+      forkTube.position.set(xFork, 0.62, 0.57);
+      forkTube.rotation.x = -0.34;
+      root.add(forkTube);
+    });
 
-    const engine = new THREE.Mesh(
-      new THREE.BoxGeometry(0.28, 0.26, 0.42),
-      new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.28 })
-    );
-    engine.position.set(0, 0.43, isMatic ? -0.35 : 0.02);
-    root.add(engine);
+    const fenderCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, wheelCenterY + rimRadius + 0.05, 0.52),
+      new THREE.Vector3(0, wheelCenterY + rimRadius + 0.11, 0.72),
+      new THREE.Vector3(0, wheelCenterY + rimRadius + 0.04, 0.92)
+    ]);
+    const frontFender = new THREE.Mesh(new THREE.TubeGeometry(fenderCurve, 14, 0.065, 10, false), bodyMat);
+    frontFender.scale.set(1.2, 0.45, 1);
+    root.add(frontFender);
 
-    const isSlimMatic = ['mio_sporty', 'mio_smile', 'beat_karbu', 'vario_karbu'].includes(style);
-    const bodyWidth = isSlimMatic ? 0.27 : 0.34;
+    // 3. RANGKA TRALIS TUBULAR MERAH (Seperti gambar referensi)
+    const frameLines = [
+      [new THREE.Vector3(-0.11, 0.36, -0.35), new THREE.Vector3(-0.11, 0.36, 0.28), new THREE.Vector3(-0.08, 0.66, 0.45)],
+      [new THREE.Vector3(0.11, 0.36, -0.35), new THREE.Vector3(0.11, 0.36, 0.28), new THREE.Vector3(0.08, 0.66, 0.45)],
+      [new THREE.Vector3(-0.11, 0.54, -0.55), new THREE.Vector3(-0.11, 0.5, -0.15), new THREE.Vector3(-0.11, 0.36, 0.05)],
+      [new THREE.Vector3(0.11, 0.54, -0.55), new THREE.Vector3(0.11, 0.5, -0.15), new THREE.Vector3(0.11, 0.36, 0.05)]
+    ];
+    frameLines.forEach((pts) => {
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.014, 8, false), trellisMat);
+      root.add(tube);
+    });
 
-    const rearBody = new THREE.Mesh(new THREE.BoxGeometry(bodyWidth, 0.23, 0.78), bodyMat);
-    rearBody.position.set(0, 0.72, -0.36);
-    rearBody.rotation.x = -0.14;
-    root.add(rearBody);
+    // 4. MESIN TERBUKA, CVT & SHOCK BELAKANG TABUNG EMAS
+    const engineBlock = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.13, 0.26, 16), chromeMat);
+    engineBlock.rotation.z = Math.PI / 2;
+    engineBlock.position.set(0, 0.38, isMatic ? -0.34 : 0.02);
+    root.add(engineBlock);
 
-    const seat = new THREE.Mesh(
-      new THREE.BoxGeometry(bodyWidth - 0.05, 0.09, 0.68),
-      new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.9 })
-    );
-    seat.position.set(0, 0.84, -0.3);
-    root.add(seat);
+    const cylinderHead = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.22, 14), chromeMat);
+    cylinderHead.position.set(0, 0.48, isMatic ? -0.16 : 0.12);
+    cylinderHead.rotation.x = isMatic ? 1.15 : 0.35;
+    root.add(cylinderHead);
 
-    const frontCowl = new THREE.Mesh(
-      new THREE.BoxGeometry(bodyWidth + 0.03, isMatic ? 0.46 : 0.38, 0.44),
-      bodyMat
-    );
-    frontCowl.position.set(0, 0.77, 0.44);
-    frontCowl.rotation.x = 0.28;
-    root.add(frontCowl);
+    // Shockbreaker belakang tabung emas
+    const rearShock = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.34, 12), goldForkMat);
+    rearShock.position.set(-0.12, 0.54, -0.56);
+    rearShock.rotation.x = -0.35;
+    root.add(rearShock);
 
-    const headCowling = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.14, 0.22), bodyMat);
-    headCowling.position.set(0, 1.03, 0.44);
-    root.add(headCowling);
+    // 5. BODI UTAMA PAHAATAN KURVA HALUS (ExtrudeGeometry Beveled)
+    const isSlim = ['mio_sporty', 'mio_smile', 'beat_karbu', 'vario_karbu'].includes(style);
+    const bodyDepth = isSlim ? 0.21 : 0.27;
 
+    if (isMatic) {
+      // Bodi Belakang Meruncing ke Ekor (Side Fairing + Tail)
+      const tailPoints = [
+        [-0.78, 0.84], [-0.45, 0.82], [-0.12, 0.74], [-0.08, 0.52],
+        [-0.36, 0.48], [-0.68, 0.66]
+      ];
+      const rearBody = this.createSculptedPanel(tailPoints, bodyDepth, 0.025, bodyMat);
+      rearBody.position.set(0, 0.68, -0.42);
+      root.add(rearBody);
+
+      // Strip Layer 1 & Layer 2 menempel aerodinamis di samping bodi
+      const decal1Points = [
+        [-0.72, 0.79], [-0.35, 0.75], [-0.22, 0.63], [-0.58, 0.68]
+      ];
+      const strip1Mesh = this.createSculptedPanel(decal1Points, bodyDepth + 0.012, 0.01, strip1Mat);
+      strip1Mesh.position.set(0, 0.69, -0.45);
+      root.add(strip1Mesh);
+
+      const decal2Points = [
+        [-0.64, 0.72], [-0.28, 0.67], [-0.24, 0.58], [-0.54, 0.63]
+      ];
+      const strip2Mesh = this.createSculptedPanel(decal2Points, bodyDepth + 0.016, 0.008, strip2Mat);
+      strip2Mesh.position.set(0, 0.66, -0.43);
+      root.add(strip2Mesh);
+
+      // Dek Kaki & Sayap Depan Tajam (Front Shield / Tameng)
+      const frontPoints = [
+        [0.24, 0.42], [0.34, 0.88], [0.52, 0.94], [0.64, 0.64], [0.46, 0.42]
+      ];
+      const frontCowl = this.createSculptedPanel(frontPoints, bodyDepth + 0.02, 0.028, bodyMat);
+      frontCowl.position.set(0, 0.68, 0.42);
+      root.add(frontCowl);
+
+      // Sayap Samping Depan beraksen Strip 1
+      const wingPoints = [
+        [0.28, 0.52], [0.38, 0.82], [0.56, 0.74], [0.44, 0.48]
+      ];
+      const frontWing = this.createSculptedPanel(wingPoints, bodyDepth + 0.032, 0.012, strip1Mat);
+      frontWing.position.set(0, 0.66, 0.42);
+      root.add(frontWing);
+
+      // Jok Slim Drag Contoured
+      const seatPoints = [
+        [-0.68, 0.85], [-0.35, 0.84], [-0.14, 0.78], [-0.16, 0.73], [-0.66, 0.78]
+      ];
+      const seat = this.createSculptedPanel(seatPoints, bodyDepth - 0.03, 0.02, darkPlasticMat);
+      seat.position.set(0, 0.81, -0.41);
+      root.add(seat);
+    } else {
+      // Bodi Motor Kopling (Satria FU / Ninja 150 RR)
+      const sportPoints = [
+        [-0.76, 0.86], [-0.38, 0.8], [-0.1, 0.74], [0.22, 0.88],
+        [0.56, 0.82], [0.52, 0.52], [0.16, 0.48], [-0.35, 0.58]
+      ];
+      const sportBody = this.createSculptedPanel(sportPoints, bodyDepth, 0.026, bodyMat);
+      sportBody.position.set(0, 0.72, -0.08);
+      root.add(sportBody);
+
+      const sportDecal = this.createSculptedPanel(
+        [[-0.65, 0.8], [-0.15, 0.72], [0.46, 0.76], [0.36, 0.6], [-0.45, 0.66]],
+        bodyDepth + 0.016,
+        0.01,
+        strip1Mat
+      );
+      sportDecal.position.set(0, 0.72, -0.08);
+      root.add(sportDecal);
+
+      const seat = this.createSculptedPanel(
+        [[-0.66, 0.87], [-0.28, 0.82], [-0.12, 0.77], [-0.15, 0.72], [-0.64, 0.8]],
+        bodyDepth - 0.03,
+        0.02,
+        darkPlasticMat
+      );
+      seat.position.set(0, 0.82, -0.38);
+      root.add(seat);
+    }
+
+    // 6. BATOK STANG, SPION & STANG DRAG RUNDOWN
+    const headPod = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), bodyMat);
+    headPod.scale.set(1.25, 0.68, 1.15);
+    headPod.position.set(0, 0.99, 0.36);
+    root.add(headPod);
+
+    const visor = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), darkPlasticMat);
+    visor.scale.set(1.05, 0.65, 1.1);
+    visor.position.set(0, 1.04, 0.4);
+    root.add(visor);
+
+    // Stang Kiri & Kanan + Handgrip
+    [-0.25, 0.25].forEach((xBar) => {
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.24, 10), darkPlasticMat);
+      bar.rotation.z = Math.PI / 2 - (xBar > 0 ? 0.14 : -0.14);
+      bar.position.set(xBar * 0.75, 0.96, 0.33);
+      root.add(bar);
+    });
+
+    // 7. LAMPU DEPAN LED DRL ICY CYAN / BOHLAM & PLAT NOMOR KT
     const lampOnHead = ['mio_sporty', 'beat_karbu'].includes(style);
     const isLed = ['vario_led_new', 'vario_led_old', 'aerox'].includes(style);
     const lampColor = isLed ? 0x67e8f9 : 0xfef08a;
 
     const headlight = new THREE.Mesh(
-      new THREE.BoxGeometry(lampOnHead ? 0.18 : 0.28, lampOnHead ? 0.08 : 0.06, 0.04),
+      new THREE.SphereGeometry(lampOnHead ? 0.075 : 0.11, 14, 10),
       new THREE.MeshBasicMaterial({ color: lampColor })
     );
-    headlight.position.set(0, lampOnHead ? 1.02 : 0.74, lampOnHead ? 0.56 : 0.67);
+    headlight.scale.set(1.45, 0.48, 0.55);
+    headlight.position.set(0, lampOnHead ? 0.99 : 0.74, lampOnHead ? 0.48 : 0.61);
     root.add(headlight);
 
     const plateTex = this.createPlateTexture(cfg.plate);
     const frontPlate = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.22, 0.095),
+      new THREE.PlaneGeometry(0.21, 0.09),
       new THREE.MeshBasicMaterial({ map: plateTex })
     );
-    frontPlate.position.set(0, 0.91, 0.61);
-    frontPlate.rotation.x = -0.35;
+    frontPlate.position.set(0, 0.87, 0.56);
+    frontPlate.rotation.x = -0.42;
     root.add(frontPlate);
 
     const rearPlate = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.22, 0.095),
+      new THREE.PlaneGeometry(0.21, 0.09),
       new THREE.MeshBasicMaterial({ map: plateTex })
     );
-    rearPlate.position.set(0, 0.64, -0.78);
+    rearPlate.position.set(0, 0.61, -0.82);
     rearPlate.rotation.y = Math.PI;
     rearPlate.rotation.x = 0.25;
     root.add(rearPlate);
 
-    const pipe = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.052, 0.042, 0.56, 16),
-      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.9, roughness: 0.2 })
-    );
-    pipe.position.set(0.21, 0.48, -0.45);
-    pipe.rotation.x = Math.PI / 2 - 0.32;
-    root.add(pipe);
+    // 8. KNALPOT RACING STAINLESS + LEHERAN MELENGKUNG + SILENCER TITANIUM BIRU
+    const headerCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.06, 0.42, isMatic ? -0.16 : 0.12),
+      new THREE.Vector3(0.16, 0.26, -0.05),
+      new THREE.Vector3(0.18, 0.31, -0.34)
+    ]);
+    const headerPipe = new THREE.Mesh(new THREE.TubeGeometry(headerCurve, 18, 0.022, 10, false), chromeMat);
+    root.add(headerPipe);
 
-    const tip = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.054, 0.054, 0.14, 16),
-      new THREE.MeshStandardMaterial({ color: 0x1d4ed8, metalness: 0.9, roughness: 0.15 })
+    const silencer = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.044, 0.38, 18), chromeMat);
+    silencer.position.set(0.2, 0.43, -0.52);
+    silencer.rotation.x = Math.PI / 2 - 0.52;
+    root.add(silencer);
+
+    const blueTip = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.053, 0.053, 0.11, 18),
+      new THREE.MeshStandardMaterial({ color: 0x1d4ed8, metalness: 0.92, roughness: 0.14 })
     );
-    tip.position.set(0.21, 0.56, -0.68);
-    tip.rotation.x = Math.PI / 2 - 0.32;
-    root.add(tip);
+    blueTip.position.set(0.2, 0.53, -0.69);
+    blueTip.rotation.x = Math.PI / 2 - 0.52;
+    root.add(blueTip);
 
     let rider = null;
     if (withRider) {
@@ -718,7 +870,7 @@ class DragGameApp {
     this.mode = 'RACE';
     this.garageGroup.visible = false;
     this.raceGroup.visible = true;
-    this.rebuildPlayerBike3D(true); // Pasang Joki 3D saat masuk lintasan
+    this.rebuildPlayerBike3D(true);
 
     document.getElementById('garage-header').classList.add('hidden');
     document.getElementById('garage-bottom').classList.add('hidden');
@@ -742,13 +894,13 @@ class DragGameApp {
     this.mode = 'GARAGE';
     this.audio.mute();
     this.clearCountdowns();
-    this.rebuildPlayerBike3D(false); // Lepas Joki di garasi agar detail motor jelas
+    this.rebuildPlayerBike3D(false);
 
     this.garageGroup.visible = true;
     this.raceGroup.visible = false;
     this.rivalBikeGroup.visible = false;
 
-    this.playerBikeGroup.position.set(0, 0.06, 0);
+    this.playerBikeGroup.position.set(0, 0.05, 0);
     this.playerBikeGroup.rotation.set(0, 0, 0);
 
     document.getElementById('garage-header').classList.remove('hidden');
@@ -859,7 +1011,7 @@ class DragGameApp {
     document.getElementById('btn-race-again').onclick = () => this.startRaceCountdown();
 
     document.getElementById('btn-reset').onclick = () => {
-      if (this.mode === 'GARAGE') this.camYaw = 0.58;
+      if (this.mode === 'GARAGE') this.camYaw = 0.68;
       else this.startRaceCountdown();
     };
 
@@ -933,7 +1085,6 @@ class DragGameApp {
       wheels.forEach((w) => { w.rotation.x += spin; });
     }
     if (rider && rider.userData.torso) {
-      // Joki menunduk aerodinamis saat ngebut & menegak saat wheelie
       const speedTuck = Math.min(0.45, (speedMs * 3.6) / 360);
       rider.userData.torso.rotation.x = speedTuck - wheelieAngle * 0.6;
     }
@@ -946,9 +1097,10 @@ class DragGameApp {
       last = now;
 
       if (this.mode === 'GARAGE') {
-        const radius = 2.65;
-        this.camera.position.set(Math.sin(this.camYaw) * radius, 1.18, Math.cos(this.camYaw) * radius);
-        this.camera.lookAt(0, 0.62, 0.05);
+        // Posisi kamera agak tinggi dan sedikit mundur agar motor utuh di atas panel bawah
+        const radius = 2.85;
+        this.camera.position.set(Math.sin(this.camYaw) * radius, 1.32, Math.cos(this.camYaw) * radius);
+        this.camera.lookAt(0, 0.48, 0.02);
       } else {
         const bike = this.garage.getCurrentBike();
         const cfg = this.garage.getBikeConfig(bike);
@@ -986,10 +1138,9 @@ class DragGameApp {
         this.rivalBikeGroup.position.set(1.6, 0, this.physics.rivalDist);
         this.animateBikeRig(this.rivalBikeGroup, this.physics.rivalSpeedMs, dt, 0);
 
-        // Partikel asap ban saat launch / standing & api knalpot backfire
         if (this.physics.inputs.gas && this.physics.speedMs < 14 && Math.random() < 0.45) {
           this.spawnParticle(
-            new THREE.Vector3(this.physics.lateralX, 0.14, this.physics.distance - 0.72),
+            new THREE.Vector3(this.physics.lateralX, 0.14, this.physics.distance - 0.68),
             new THREE.Vector3((Math.random() - 0.5) * 0.6, 0.7, -1.8),
             0xe2e8f0,
             0.09,
@@ -998,7 +1149,7 @@ class DragGameApp {
         }
         if (this.physics.backfireTimer > 0) {
           this.spawnParticle(
-            new THREE.Vector3(this.physics.lateralX + 0.21, 0.58, this.physics.distance - 0.76),
+            new THREE.Vector3(this.physics.lateralX + 0.2, 0.54, this.physics.distance - 0.74),
             new THREE.Vector3(0, 0.15, -3.2),
             Math.random() > 0.4 ? 0x38bdf8 : 0xf97316,
             0.065,
