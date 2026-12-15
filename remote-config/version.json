@@ -1,0 +1,6 @@
+{
+  "version": "1.1.0",
+  "release_note": "Update Koleksi Matic Plat KT: Vario Karbu, KZR, LED Old, Beat Karbu, Mio Sporty, Smile, Mio M3 + Sistem Ring Velg 12/14/17!",
+  "reward_multiplier": 1,
+  "bikes_url": "./remote-config/bikes.json"
+}
