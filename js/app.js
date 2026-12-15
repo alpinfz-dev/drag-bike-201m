@@ -560,22 +560,21 @@ class DragGameApp {
       model.name = 'HONDA_VARIO_150_REAL_MODEL';
       model.updateMatrixWorld(true);
 
-      // Pivot roda dibuat dari posisi roda asli pada file GLB.
-      const makeWheelPivot = (prefix, center) => {
-        const pivot = new THREE.Group();
-        pivot.name = prefix + '_ROTATION_PIVOT';
-        pivot.position.set(center[0], center[1], center[2]);
-        model.add(pivot);
-        model.updateMatrixWorld(true);
-        const parts = [];
-        model.traverse((obj) => {
-          if (obj !== pivot && obj.isMesh && obj.name.toLowerCase().includes(prefix)) parts.push(obj);
-        });
-        parts.forEach((part) => pivot.attach(part));
-        return pivot;
-      };
-      const frontWheel = makeWheelPivot('wheel_front', [0, 0.3614, -0.8291]);
-      const rearWheel = makeWheelPivot('wheel_rear', [0, 0.3489, 1.0412]);
+      // Ambil node roda asli langsung dari hierarki model GLB.
+      const frontWheel = model.getObjectByName('wheel_front.001');
+      const rearWheel = model.getObjectByName('wheel_rear.003');
+
+      if (!frontWheel || !rearWheel) {
+        throw new Error(
+          'Node roda Vario tidak ditemukan: ' +
+          `depan=${!!frontWheel}, belakang=${!!rearWheel}`
+        );
+      }
+
+      console.log('[VARIO] Node roda ditemukan:', {
+        front: frontWheel.name,
+        rear: rearWheel.name
+      });
 
       // Plat nomor Indonesia ditambahkan sebagai overlay agar tetap bisa diubah dari garasi.
       const plateTexture = this.createPlateTexture(cfg.plate || 'KT 4829 YK');
