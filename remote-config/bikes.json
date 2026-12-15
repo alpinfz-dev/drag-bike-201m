@@ -1,0 +1,291 @@
+{
+  "app_version": "1.1.0",
+  "bikes": [
+    {
+      "id": "vario_150_gen2",
+      "name": "Honda Vario 150 LED New",
+      "body_style": "vario_led_new",
+      "category": "MATIC",
+      "transmission": "matic_cvt",
+      "default_plate": "KT 4829 YK",
+      "default_ring": 14,
+      "default_rim_style": "palang",
+      "price": 0,
+      "sound_type": "4t_boreup",
+      "stats": {
+        "max_rpm": 11500,
+        "peak_torque_rpm": 8800,
+        "base_hp": 18.5,
+        "weight_kg": 106,
+        "cvt_engagement_rpm": 4200
+      },
+      "visual": {
+        "body_color": "#111318",
+        "strip_1": "#D4AF37",
+        "strip_2": "#E5E7EB",
+        "rim_color": "#D97724",
+        "trellis_color": "#C81E2B"
+      }
+    },
+    {
+      "id": "vario_led_old",
+      "name": "Honda Vario 150 LED Old",
+      "body_style": "vario_led_old",
+      "category": "MATIC",
+      "transmission": "matic_cvt",
+      "default_plate": "KT 3190 BA",
+      "default_ring": 14,
+      "default_rim_style": "palang",
+      "price": 0,
+      "sound_type": "4t_boreup",
+      "stats": {
+        "max_rpm": 11400,
+        "peak_torque_rpm": 8600,
+        "base_hp": 18.0,
+        "weight_kg": 104,
+        "cvt_engagement_rpm": 4100
+      },
+      "visual": {
+        "body_color": "#F8FAFC",
+        "strip_1": "#DC2626",
+        "strip_2": "#1E293B",
+        "rim_color": "#D97724",
+        "trellis_color": "#DC2626"
+      }
+    },
+    {
+      "id": "vario_kzr",
+      "name": "Honda Vario 125 KZR",
+      "body_style": "vario_kzr",
+      "category": "MATIC",
+      "transmission": "matic_cvt",
+      "default_plate": "KT 5512 MZ",
+      "default_ring": 14,
+      "default_rim_style": "palang",
+      "price": 0,
+      "sound_type": "4t_boreup",
+      "stats": {
+        "max_rpm": 11200,
+        "peak_torque_rpm": 8400,
+        "base_hp": 17.2,
+        "weight_kg": 105,
+        "cvt_engagement_rpm": 4000
+      },
+      "visual": {
+        "body_color": "#1E3A8A",
+        "strip_1": "#FACC15",
+        "strip_2": "#F8FAFC",
+        "rim_color": "#E5E7EB",
+        "trellis_color": "#1D4ED8"
+      }
+    },
+    {
+      "id": "vario_karbu",
+      "name": "Honda Vario 110 Karbu",
+      "body_style": "vario_karbu",
+      "category": "MATIC",
+      "transmission": "matic_cvt",
+      "default_plate": "KT 2471 YK",
+      "default_ring": 17,
+      "default_rim_style": "jari",
+      "price": 0,
+      "sound_type": "4t_karbu",
+      "stats": {
+        "max_rpm": 11000,
+        "peak_torque_rpm": 8200,
+        "base_hp": 16.0,
+        "weight_kg": 96,
+        "cvt_engagement_rpm": 4300
+      },
+      "visual": {
+        "body_color": "#E84A9C",
+        "strip_1": "#F8FAFC",
+        "strip_2": "#111827",
+        "rim_color": "#D97724",
+        "trellis_color": "#E84A9C"
+      }
+    },
+    {
+      "id": "beat_karbu",
+      "name": "Honda Beat Karbu 110",
+      "body_style": "beat_karbu",
+      "category": "MATIC",
+      "transmission": "matic_cvt",
+      "default_plate": "KT 6084 AA",
+      "default_ring": 17,
+      "default_rim_style": "jari",
+      "price": 0,
+      "sound_type": "4t_karbu",
+      "stats": {
+        "max_rpm": 11300,
+        "peak_torque_rpm": 8500,
+        "base_hp": 16.8,
+        "weight_kg": 89,
+        "cvt_engagement_rpm": 4400
+      },
+      "visual": {
+        "body_color": "#DC2626",
+        "strip_1": "#F8FAFC",
+        "strip_2": "#111827",
+        "rim_color": "#22D3EE",
+        "trellis_color": "#DC2626"
+      }
+    },
+    {
+      "id": "mio_sporty",
+      "name": "Yamaha Mio Sporty 5TL",
+      "body_style": "mio_sporty",
+      "category": "MATIC",
+      "transmission": "matic_cvt",
+      "default_plate": "KT 3915 BA",
+      "default_ring": 17,
+      "default_rim_style": "jari",
+      "price": 0,
+      "sound_type": "4t_karbu",
+      "stats": {
+        "max_rpm": 11600,
+        "peak_torque_rpm": 8900,
+        "base_hp": 17.5,
+        "weight_kg": 87,
+        "cvt_engagement_rpm": 4600
+      },
+      "visual": {
+        "body_color": "#FACC15",
+        "strip_1": "#111318",
+        "strip_2": "#E5E7EB",
+        "rim_color": "#D97724",
+        "trellis_color": "#EAB308"
+      }
+    },
+    {
+      "id": "mio_smile",
+      "name": "Yamaha Mio Smile",
+      "body_style": "mio_smile",
+      "category": "MATIC",
+      "transmission": "matic_cvt",
+      "default_plate": "KT 4418 YK",
+      "default_ring": 17,
+      "default_rim_style": "jari",
+      "price": 0,
+      "sound_type": "4t_karbu",
+      "stats": {
+        "max_rpm": 11500,
+        "peak_torque_rpm": 8750,
+        "base_hp": 17.3,
+        "weight_kg": 88,
+        "cvt_engagement_rpm": 4500
+      },
+      "visual": {
+        "body_color": "#22D3EE",
+        "strip_1": "#0F172A",
+        "strip_2": "#F8FAFC",
+        "rim_color": "#E5E7EB",
+        "trellis_color": "#0891B2"
+      }
+    },
+    {
+      "id": "mio_m3",
+      "name": "Yamaha Mio M3 125",
+      "body_style": "mio_m3",
+      "category": "MATIC",
+      "transmission": "matic_cvt",
+      "default_plate": "KT 5192 C",
+      "default_ring": 14,
+      "default_rim_style": "palang",
+      "price": 0,
+      "sound_type": "4t_boreup",
+      "stats": {
+        "max_rpm": 11400,
+        "peak_torque_rpm": 8650,
+        "base_hp": 17.8,
+        "weight_kg": 92,
+        "cvt_engagement_rpm": 4300
+      },
+      "visual": {
+        "body_color": "#111318",
+        "strip_1": "#22C55E",
+        "strip_2": "#F8FAFC",
+        "rim_color": "#D97724",
+        "trellis_color": "#16A34A"
+      }
+    },
+    {
+      "id": "aerox_155_sunmori",
+      "name": "Yamaha Aerox 155 Connected",
+      "body_style": "aerox",
+      "category": "MATIC",
+      "transmission": "matic_cvt",
+      "default_plate": "KT 5831 MB",
+      "default_ring": 14,
+      "default_rim_style": "palang",
+      "price": 2500,
+      "sound_type": "4t_vva",
+      "stats": {
+        "max_rpm": 12000,
+        "peak_torque_rpm": 9200,
+        "base_hp": 21.0,
+        "weight_kg": 112,
+        "cvt_engagement_rpm": 4500
+      },
+      "visual": {
+        "body_color": "#0F294A",
+        "strip_1": "#22D3EE",
+        "strip_2": "#94A3B8",
+        "rim_color": "#D97724",
+        "trellis_color": "#1E293B"
+      }
+    },
+    {
+      "id": "satria_fu_150",
+      "name": "Suzuki Satria FU 150 DOHC",
+      "body_style": "satria_fu",
+      "category": "KOPLING",
+      "transmission": "kopling_manual",
+      "gears": 6,
+      "default_plate": "KT 4020 YK",
+      "default_ring": 17,
+      "default_rim_style": "jari",
+      "price": 3800,
+      "sound_type": "4t_dohc",
+      "stats": {
+        "max_rpm": 13500,
+        "shift_sweet_spot": [11200, 12600],
+        "base_hp": 24.5,
+        "weight_kg": 98
+      },
+      "visual": {
+        "body_color": "#F8FAFC",
+        "strip_1": "#1D4ED8",
+        "strip_2": "#0F172A",
+        "rim_color": "#D97724",
+        "trellis_color": "#DC2626"
+      }
+    },
+    {
+      "id": "ninja_150_rr",
+      "name": "Kawasaki Ninja 150 RR 2T",
+      "body_style": "ninja_rr",
+      "category": "KOPLING",
+      "transmission": "kopling_manual",
+      "gears": 6,
+      "default_plate": "KT 4839 NK",
+      "default_ring": 17,
+      "default_rim_style": "jari",
+      "price": 5500,
+      "sound_type": "2t_superkips",
+      "stats": {
+        "max_rpm": 14000,
+        "shift_sweet_spot": [11800, 13200],
+        "base_hp": 31.0,
+        "weight_kg": 108
+      },
+      "visual": {
+        "body_color": "#16A34A",
+        "strip_1": "#0A0A0A",
+        "strip_2": "#E5E7EB",
+        "rim_color": "#D97724",
+        "trellis_color": "#94A3B8"
+      }
+    }
+  ]
+}
