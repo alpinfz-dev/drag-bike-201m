@@ -520,7 +520,122 @@ class DragGameApp {
     return rider;
   }
 
+  async ensureVarioGLTFLoader() {
+    if (window.THREE && THREE.GLTFLoader) return;
+    if (!this.varioLoaderPromise) {
+      this.varioLoaderPromise = new Promise((resolve, reject) => {
+        const existing = document.querySelector('script[data-vario-gltf-loader="1"]');
+        if (existing) {
+          existing.addEventListener('load', resolve, { once: true });
+          existing.addEventListener('error', reject, { once: true });
+          return;
+        }
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
+        script.dataset.varioGltfLoader = '1';
+        script.onload = resolve;
+        script.onerror = () => reject(new Error('GLTFLoader CDN gagal dimuat'));
+        document.head.appendChild(script);
+      });
+    }
+    await this.varioLoaderPromise;
+    if (!THREE.GLTFLoader) throw new Error('THREE.GLTFLoader tidak tersedia');
+  }
+
+  async attachVarioModel(target, cfg, withRider, helmetColor) {
+    try {
+      await this.ensureVarioGLTFLoader();
+      if (!this.varioGLTFPromise) {
+        this.varioGLTFPromise = new Promise((resolve, reject) => {
+          new THREE.GLTFLoader().load(
+            './assets/vario-150.glb',
+            (gltf) => resolve(gltf.scene),
+            undefined,
+            (error) => reject(error || new Error('Model Vario gagal dimuat'))
+          );
+        });
+      }
+
+      const model = (await this.varioGLTFPromise).clone(true);
+      model.name = 'HONDA_VARIO_150_REAL_MODEL';
+      model.updateMatrixWorld(true);
+
+      // Pivot roda dibuat dari posisi roda asli pada file GLB.
+      const makeWheelPivot = (prefix, center) => {
+        const pivot = new THREE.Group();
+        pivot.name = prefix + '_ROTATION_PIVOT';
+        pivot.position.set(center[0], center[1], center[2]);
+        model.add(pivot);
+        model.updateMatrixWorld(true);
+        const parts = [];
+        model.traverse((obj) => {
+          if (obj !== pivot && obj.isMesh && obj.name.toLowerCase().includes(prefix)) parts.push(obj);
+        });
+        parts.forEach((part) => pivot.attach(part));
+        return pivot;
+      };
+      const frontWheel = makeWheelPivot('wheel_front', [0, 0.3614, -0.8291]);
+      const rearWheel = makeWheelPivot('wheel_rear', [0, 0.3489, 1.0412]);
+
+      // Plat nomor Indonesia ditambahkan sebagai overlay agar tetap bisa diubah dari garasi.
+      const plateTexture = this.createPlateTexture(cfg.plate || 'KT 4829 YK');
+      const plateMaterial = new THREE.MeshBasicMaterial({ map: plateTexture, side: THREE.DoubleSide });
+      const frontPlate = new THREE.Mesh(new THREE.PlaneGeometry(0.31, 0.105), plateMaterial);
+      frontPlate.name = 'KT_FRONT_PLATE';
+      frontPlate.position.set(0, 0.34, -1.30);
+      frontPlate.rotation.y = Math.PI;
+      model.add(frontPlate);
+      const rearPlate = new THREE.Mesh(new THREE.PlaneGeometry(0.31, 0.105), plateMaterial.clone());
+      rearPlate.name = 'KT_REAR_PLATE';
+      rearPlate.position.set(0, 0.34, 1.43);
+      model.add(rearPlate);
+
+      // Orientasi model sumber dibalik 180 derajat agar roda depan menghadap arah lintasan game.
+      model.rotation.y = Math.PI;
+      model.scale.setScalar(0.72);
+      model.position.y = -0.041;
+      model.traverse((obj) => {
+        if (obj.isMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+          if (obj.material) {
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            mats.forEach((mat) => { mat.side = THREE.DoubleSide; mat.needsUpdate = true; });
+          }
+        }
+      });
+      target.add(model);
+
+      let rider = null;
+      if (withRider) {
+        rider = this.createRiderMesh(helmetColor);
+        target.add(rider);
+      }
+      target.userData.wheels = [frontWheel, rearWheel];
+      target.userData.wheelRadius = 0.22;
+      target.userData.rider = rider;
+      target.userData.varioModelReady = true;
+    } catch (error) {
+      console.error('[VARIO MODEL]', error);
+      this.showToast('Model Vario gagal dimuat. Periksa assets/vario-150.glb dan koneksi internet.');
+      // Jangan biarkan motor hilang total: gunakan model prosedural lama sebagai fallback.
+      const fallbackBike = { ...this.garage.getCurrentBike(), id: 'vario_procedural_fallback' };
+      const fallback = this.buildMotorcycleMesh(fallbackBike, cfg, withRider, helmetColor);
+      target.add(fallback);
+      target.userData.wheels = fallback.userData.wheels || [];
+      target.userData.wheelRadius = fallback.userData.wheelRadius || 0.22;
+      target.userData.rider = fallback.userData.rider || null;
+    }
+  }
+
   buildMotorcycleMesh(bike, cfg, withRider = false, helmetColor = 0x22c55e) {
+    if (bike.id === 'vario_150_gen2') {
+      const varioRoot = new THREE.Group();
+      varioRoot.name = 'VARIO_150_MODEL_CONTAINER';
+      varioRoot.userData = { wheels: [], wheelRadius: 0.22, rider: null };
+      this.attachVarioModel(varioRoot, cfg, withRider, helmetColor);
+      return varioRoot;
+    }
     const root = new THREE.Group();
     const isMatic = bike.category === 'MATIC';
     const style = bike.body_style || 'vario_led_new';
