@@ -616,7 +616,7 @@ class DragGameApp {
       target.userData.varioModelReady = true;
     } catch (error) {
       console.error('[VARIO MODEL]', error);
-      this.showToast('Model Vario gagal dimuat. Periksa assets/vario-150.glb dan koneksi internet.');
+      this.showToast('VARIO ERROR: ' + (error && error.message ? error.message : String(error)));
       // Jangan biarkan motor hilang total: gunakan model prosedural lama sebagai fallback.
       const fallbackBike = { ...this.garage.getCurrentBike(), id: 'vario_procedural_fallback' };
       const fallback = this.buildMotorcycleMesh(fallbackBike, cfg, withRider, helmetColor);
